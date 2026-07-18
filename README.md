@@ -114,6 +114,7 @@ CLI / Web API → Generator Engine → rendered project / archive
 
 ## 维护与许可
 
-- 维护者：**threetwoa**
+- 原作者：**李鱼皮（[liyupi](https://github.com/liyupi)）**
+- 二次开发维护者：**threetwoa**
 - 上游来源：[liyupi/yuzi-generator](https://github.com/liyupi/yuzi-generator)
 - 许可证：以仓库内 `LICENSE` 与上游版权声明为准
