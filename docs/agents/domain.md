@@ -1,7 +1,29 @@
-# Domain
+# Domain Map
 
-- 项目：YuZi Generator
-- 定位：从本地生成器到在线平台的完整代码生成体系，支持动态模板、参数配置、制作工具与项目生成。
-- 模块：yuzi-generator-basic/ 基础 · yuzi-generator-maker/ 制作 · yuzi-generator-web-*/ Web
-- 技术：Java · Spring Boot · FreeMarker · React · Ant Design
+## 产品目标
 
+从模板制作、元数据校验到在线使用的代码生成平台。
+
+## 代码所有权
+
+| 范围 | 职责 |
+|---|---|
+| `yuzi-generator-basic/` | 基础生成器 |
+| `yuzi-generator-maker/` | 模板制作 |
+| `demo-projects/` | 示例 |
+| `web-backend/frontend/` | 平台 |
+
+## 主链路
+
+`选取示例工程 → 提取静态/动态文件 → 合并参数模型 → 校验 meta → 打包生成器 → 在线制作/使用`
+
+## 不变量
+
+- 身份标识使用 `threetwoa`；上游名称仅用于来源说明。
+- 业务入口不得绕过权限、校验、协议或持久化边界。
+- 外部服务失败必须有显式错误或保守降级，不能伪造成功。
+- 配置与凭据分离，仓库只保留安全示例。
+
+## 已知风险
+
+模板制作必须隔离工作目录；路径在 Windows/Linux 间要规范化；增量 meta 合并要保持字段稳定；旧 Lombok 与新 JDK 存在兼容问题。
