@@ -21,6 +21,8 @@ YuZi Generator 负责扫描源工程、制作模板、声明生成参数、渲�
 
 ## 能力矩阵
 
+<p align="center"><img src="assets/images/readme/features.png" alt="核心能力总览" width="100%"></p>
+
 | 能力 | 说明 | 模块 |
 |---|---|---|
 | 基础生成 | 静态复制、FreeMarker 动态渲染、命令行入口 | `yuzi-generator-basic` |
@@ -28,6 +30,10 @@ YuZi Generator 负责扫描源工程、制作模板、声明生成参数、渲�
 | 在线平台 | 生成器管理、使用、缓存与产物下载 | `yuzi-generator-web-backend` |
 | Web 界面 | 生成器浏览、编辑与使用流程 | `yuzi-generator-web-frontend` |
 | 示例工程 | ACM 与 Spring Boot 模板参考 | `yuzi-generator-demo-projects` |
+
+## 主链路
+
+<p align="center"><img src="assets/images/readme/workflow.png" alt="产品主链路" width="100%"></p>
 
 ## 快速开始
 
@@ -57,7 +63,13 @@ npm run dev
 
 数据库、对象存储及其他外部服务参数应通过本地配置或环境变量提供，不得提交真实凭据。
 
+## 技术栈
+
+<p align="center"><img src="assets/images/readme/tech-stack.png" alt="技术栈分层" width="100%"></p>
+
 ## 架构与边界
+
+<p align="center"><img src="assets/images/readme/architecture.png" alt="系统架构" width="100%"></p>
 
 ```text
 Source Project → Template Maker → meta.json + template files
@@ -68,6 +80,8 @@ CLI / Web API → Generator Engine → rendered project / archive
 `maker` 只负责把源工程转为稳定模板契约；`basic` 和生成器运行时消费该契约；Web 后端负责用户、生成器元数据、缓存和交付编排；前端只处理交互与 API 调用。模板文件路径必须限定在工作目录内，渲染失败应保留明确错误上下文。
 
 ## 模块阅读顺序
+
+<p align="center"><img src="assets/images/readme/structure.png" alt="仓库目录结构" width="100%"></p>
 
 | 顺序 | 路径 | 目的 |
 |---:|---|---|
@@ -81,6 +95,22 @@ CLI / Web API → Generator Engine → rendered project / archive
 ## 验证与贡献
 
 修改模板契约时同时验证 maker 与消费端；修改 Web API 时运行后端测试和前端构建。生成目录、压缩包、数据库文件与凭据不应提交。
+
+## 产品画册
+
+| 后端 Swagger API |
+|:---:|
+| [![Swagger](yuzi-generator-web-backend/doc/swagger.png)](yuzi-generator-web-backend/doc/swagger.png) |
+
+## 视觉画册
+
+点击缩略图可查看原始矢量图：
+
+| | |
+|:---:|:---:|
+| [![Features](assets/images/readme/features.png)](assets/images/readme/features.svg)<br>**Features** · 核心能力 | [![Architecture](assets/images/readme/architecture.png)](assets/images/readme/architecture.svg)<br>**Architecture** · 系统边界 |
+| [![Tech Stack](assets/images/readme/tech-stack.png)](assets/images/readme/tech-stack.svg)<br>**Tech Stack** · 技术分层 | [![Workflow](assets/images/readme/workflow.png)](assets/images/readme/workflow.svg)<br>**Workflow** · 主链路 |
+| [![Structure](assets/images/readme/structure.png)](assets/images/readme/structure.svg)<br>**Structure** · 仓库地图 | |
 
 ## 维护与许可
 
