@@ -1,9 +1,9 @@
 {
   "name": "acm-template-pro-generator",
   "description": "ACM 示例模板生成器",
-  "basePackage": "com.yupi",
+  "basePackage": "com.threetwoa",
   "version": "1.0",
-  "author": "yupi",
+  "author": "threetwoa",
   "createTime": "2023-11-22",
   "fileConfig": {
     "inputRootPath": ".source/acm-template-pro",
@@ -32,8 +32,8 @@
         ]
       },
       {
-        "inputPath": "src/com/yupi/acm/MainTemplate.java.ftl",
-        "outputPath": "src/com/yupi/acm/MainTemplate.java",
+        "inputPath": "src/com/threetwoa/acm/MainTemplate.java.ftl",
+        "outputPath": "src/com/threetwoa/acm/MainTemplate.java",
         "type": "file",
         "generateType": "dynamic"
       }
@@ -65,7 +65,7 @@
             "fieldName": "author",
             "type": "String",
             "description": "作者注释",
-            "defaultValue": "yupi",
+            "defaultValue": "threetwoa",
             "abbr": "a"
           },
           {

@@ -1,6 +1,5 @@
 # 公共配置文件
-# @author <a href="https://github.com/liyupi">程序员鱼皮</a>
-# @from <a href="https://yupi.icu">编程导航知识星球</a>
+# @author <a href="https://github.com/threetwoa">threetwoa</a>
 spring:
   application:
     name: yuzi-generator-web-backend
@@ -77,7 +76,7 @@ knife4j:
       default:
         api-rule: package
         api-rule-resources:
-          - com.yupi.web.controller
+          - com.threetwoa.web.controller
 # xxl-job 配置
 xxl:
   job:

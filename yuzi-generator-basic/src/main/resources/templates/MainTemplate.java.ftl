@@ -1,4 +1,4 @@
-package com.yupi.acm;
+package com.threetwoa.acm;
 
 import java.util.Scanner;
 

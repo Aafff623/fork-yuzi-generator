@@ -4,7 +4,7 @@ import '@umijs/max';
 import React from 'react';
 
 const Footer: React.FC = () => {
-  const defaultMessage = '程序员鱼皮';
+  const defaultMessage = 'threetwoa';
   const currentYear = new Date().getFullYear();
   return (
     <DefaultFooter
@@ -15,8 +15,7 @@ const Footer: React.FC = () => {
       links={[
         {
           key: 'codeNav',
-          title: '编程导航',
-          href: 'https://yupi.icu',
+          href: 'https://threetwoa.icu',
           blankTarget: true,
         },
         {
@@ -29,10 +28,10 @@ const Footer: React.FC = () => {
           key: 'github',
           title: (
             <>
-              <GithubOutlined /> 鱼皮源码
+              <GithubOutlined /> threetwoa源码
             </>
           ),
-          href: 'https://github.com/liyupi',
+          href: 'https://github.com/threetwoa',
           blankTarget: true,
         },
       ]}
