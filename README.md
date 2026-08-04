@@ -112,6 +112,56 @@ CLI / Web API → Generator Engine → rendered project / archive
 | [![Tech Stack](assets/images/readme/tech-stack.png)](assets/images/readme/tech-stack.svg)<br>**Tech Stack** · 技术分层 | [![Workflow](assets/images/readme/workflow.png)](assets/images/readme/workflow.svg)<br>**Workflow** · 主链路 |
 | [![Structure](assets/images/readme/structure.png)](assets/images/readme/structure.svg)<br>**Structure** · 仓库地图 | |
 
+
+## Preview
+
+本仓为单产品应用，**不单独建设 Preview 资产站**（无组件 Gallery / demo 墙）。本地浏览 README 排版请用预览壳：
+
+```bash
+python -m http.server 4315
+# http://127.0.0.1:4315/preview-readme.html
+```
+
+> `preview-shell.png`：本仓声明省略（无 Preview 站可截）。
+
+## Showcase
+
+推荐主链路：选取示例工程 → 提取静态/动态文件 → 合并参数模型 → 校验 meta → 打包生成器 → 在线制作/使用
+
+真机截图槽位（待 Playwright 补齐）：
+
+| 槽位 | 文件 | 状态 |
+|---|---|---|
+| 入口 / 主界面 | `assets/images/readme/showcase-01.png` | 占位 |
+| 核心流程 | `assets/images/readme/showcase-02.png` | 占位 |
+| 结果 / 交付 | `assets/images/readme/showcase-03.png` | 占位 |
+
+## 仓库结构
+
+```text
+fork-yuzi-generator/
+├── yuzi-generator-basic/         # 基础生成 + CLI
+├── yuzi-generator-maker/         # 模板制作器
+├── yuzi-generator-demo-projects/ # 示例工程
+├── yuzi-generator-web-backend/   # 在线平台 API
+├── yuzi-generator-web-frontend/  # Ant Design Pro UI
+├── docs/agents|adr|glossary|knowledge|outputs/
+├── assets/images/readme/
+├── AGENTS.md · CLAUDE.md · CONTEXT.md · LANGUAGES.md
+└── preview-readme.{html,css,js}  # 端口 4315
+```
+
+## Key docs
+
+| 文档 | 说明 |
+|---|---|
+| [CONTEXT.md](CONTEXT.md) | 领域事实与边界 |
+| [LANGUAGES.md](LANGUAGES.md) | 共享用词 |
+| [AGENTS.md](AGENTS.md) | Agent 硬约束 |
+| [docs/agents/workflow.md](docs/agents/workflow.md) | 任务流 |
+| [docs/outputs/prd/readme-diagrams/](docs/outputs/prd/readme-diagrams/) | README 配图 brief / prompts |
+| [assets/README.md](assets/README.md) | 媒体约定 |
+
 ## 维护与许可
 
 - 原作者：**李鱼皮（[liyupi](https://github.com/liyupi)）**
