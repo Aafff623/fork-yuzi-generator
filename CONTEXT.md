@@ -12,43 +12,60 @@
 
 ## 代码边界
 
-yuzi-generator-basic/；yuzi-generator-maker/；demo-projects/；web-backend/frontend/
+| 路径 | 职责 |
+|---|---|
+| `yuzi-generator-basic/` | 静态复制、FreeMarker 动态渲染、CLI |
+| `yuzi-generator-maker/` | 文件筛选、模型聚合、meta 合并校验、Jar/Zip/Script 交付 |
+| `yuzi-generator-demo-projects/` | ACM / Spring Boot 示例模板 |
+| `yuzi-generator-web-backend/` | 生成器生命周期、文件、用户、健康检查 API |
+| `yuzi-generator-web-frontend/` | Ant Design Pro 管理端 |
 
 ## 技术与运行环境
 
-Java 8 / Spring Boot 2.7 / FreeMarker / Picocli / Vert.x / MyBatis-Plus / Redis / COS / React + Ant Design Pro
+- Maker / CLI：Java 8 · FreeMarker · Picocli · Vert.x
+- Web 后端：Spring Boot 2.7 · MyBatis-Plus · MySQL · Redis · Caffeine · 腾讯云 COS · Knife4j
+- 前端：React 18 · Umi Max / Ant Design Pro · Ant Design 5
+- 构建耦合：web-backend 依赖本地 `mvn install` 的 `yuzi-generator-maker:1.0`
+- 可选重依赖：Elasticsearch · XXL-JOB【待确认是否演示必开】
 
 ## 仓库结构（摘要）
 
 ```text
 fork-yuzi-generator/
-├── yuzi-generator-basic/         # 基础生成 + CLI
-├── yuzi-generator-maker/         # 模板制作器
-├── yuzi-generator-demo-projects/ # 示例工程
-├── yuzi-generator-web-backend/   # 在线平台 API
-├── yuzi-generator-web-frontend/  # Ant Design Pro UI
+├── yuzi-generator-basic/
+├── yuzi-generator-maker/
+├── yuzi-generator-demo-projects/
+├── yuzi-generator-web-backend/
+├── yuzi-generator-web-frontend/
 ├── docs/agents|adr|glossary|knowledge|outputs/
 ├── assets/images/readme/
+├── canvases/
 ├── AGENTS.md · CLAUDE.md · CONTEXT.md · LANGUAGES.md
 └── preview-readme.{html,css,js}  # 端口 4315
 ```
 
 ## 当前事实
 
-- 当前二开维护者为 `threetwoa`。
-- `origin` 指向增强仓，`upstream` 指向原始上游。
+- 当前二开维护者为 `threetwoa`；Java 命名空间 `com.threetwoa`。
+- `origin` → `Aafff623/fork-yuzi-generator`；`upstream` → `liyupi/yuzi-generator`。
 - Agent 资产：根四件套 + `docs/agents` 最小集 + `docs/outputs` + `assets/` + 五份 `.cursor/rules/*.mdc`。
-- README 契约图已在 `assets/images/readme/`；`preview-shell.png` / `showcase-*.png` 加速模式跳过生图，仅占位。
+- README 六契约图已在 `assets/images/readme/`；`preview-shell.png` 本仓省略；`showcase-*.png` 占位待 Playwright。
 - Issue tracker：本地 `.scratch/<feature>/`；单 CONTEXT + `docs/adr/`。
+- 仓库根无独立 `LICENSE` 文件；许可证以 upstream 版权声明为准。
+- 细致 init 验收：`docs/outputs/report/project-init/assessment.md`。
 
 ## 关键风险
 
-模板工作目录隔离；Windows/Linux 路径规范化；meta 增量合并稳定；旧 Lombok 与新 JDK
+- 模板/输出路径必须严格落在工作目录（路径穿越）
+- Windows/Linux 路径规范化要统一
+- web-backend 缺 maker `install` 则启动失败
+- meta 增量合并字段稳定性与去重
+- 旧 Lombok 与新 JDK 兼容【待确认工具链锁定】
 
 ## 推荐阅读顺序
 
 1. `README.md`：产品定位与启动入口
 2. 本文件与 `docs/agents/domain.md`：边界和术语
-3. 入口模块与主链路服务
-4. 配置、持久化、测试和部署文件
-5. `docs/adr/` 与 `docs/outputs/handoff/`：决策和已交付变更
+3. `basic/generator` → `maker/template` → `maker/meta` → `maker/generator` → web-backend → web-frontend
+4. `docs/adr/` 与 `docs/outputs/handoff/`：决策和已交付变更
+5. `canvases/fork-yuzi-generator-analysis.canvas.tsx`：五维分析摘要

@@ -7,6 +7,9 @@ application-local.yml
 target
 yuzi-generator.iml
 
+# 本地 Issue / 上下文备份（勿入库）
+.scratch/
+
 ### Java template
 # Compiled class file
 *.class

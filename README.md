@@ -147,6 +147,7 @@ fork-yuzi-generator/
 ├── yuzi-generator-web-frontend/  # Ant Design Pro UI
 ├── docs/agents|adr|glossary|knowledge|outputs/
 ├── assets/images/readme/
+├── canvases/                     # 分析 Canvas
 ├── AGENTS.md · CLAUDE.md · CONTEXT.md · LANGUAGES.md
 └── preview-readme.{html,css,js}  # 端口 4315
 ```
@@ -159,12 +160,14 @@ fork-yuzi-generator/
 | [LANGUAGES.md](LANGUAGES.md) | 共享用词 |
 | [AGENTS.md](AGENTS.md) | Agent 硬约束 |
 | [docs/agents/workflow.md](docs/agents/workflow.md) | 任务流 |
+| [docs/outputs/report/project-init/assessment.md](docs/outputs/report/project-init/assessment.md) | project-init 五维验收 |
 | [docs/outputs/prd/readme-diagrams/](docs/outputs/prd/readme-diagrams/) | README 配图 brief / prompts |
 | [assets/README.md](assets/README.md) | 媒体约定 |
+| [canvases/fork-yuzi-generator-analysis.canvas.tsx](canvases/fork-yuzi-generator-analysis.canvas.tsx) | 深度分析 Canvas |
 
 ## 维护与许可
 
 - 原作者：**李鱼皮（[liyupi](https://github.com/liyupi)）**
 - 二次开发维护者：**threetwoa**
 - 上游来源：[liyupi/yuzi-generator](https://github.com/liyupi/yuzi-generator)
-- 许可证：以仓库内 `LICENSE` 与上游版权声明为准
+- 许可证：本仓根目录无独立 `LICENSE` 文件；以 [上游仓库版权与许可声明](https://github.com/liyupi/yuzi-generator) 为准

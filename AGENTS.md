@@ -87,6 +87,8 @@
 | 媒体 | `assets/images/readme/` |
 | 术语库 | `docs/glossary/` |
 | README 预览壳 | `preview-readme.{html,css,js}`（端口 4315） |
+| 分析 Canvas | `canvases/fork-yuzi-generator-analysis.canvas.tsx` |
+| init 验收 | `docs/outputs/report/project-init/assessment.md` |
 | 本地 Issue | `.scratch/<feature>/` |
 
 **禁止**：`docs/agents/language.md` / `context.md`、`docs/images/`、`docs/output/`（旧单数路径）、空目录 `.gitkeep` 凑骨架。

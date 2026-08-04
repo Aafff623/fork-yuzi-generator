@@ -31,6 +31,7 @@ python -m http.server 4315
 ## 偏好归档
 
 - 维护者标识：`threetwoa`；上游仅在来源与许可证语境保留。
-- 优先小步修改；跨模块决策先写 ADR。
-- 不提交密钥与 `.env*`。
+- 优先小步修改；跨模块决策先写 ADR（见 `docs/adr/0000-*.md`）。
+- 不提交密钥与 `.env*`；`.scratch/` 本地 Issue 不入库。
+- project-init 验收指针：`docs/outputs/report/project-init/assessment.md`；备忘 `docs/knowledge/project-init.md`。
 - 偏好细节可追加到本文件末尾；勿与 `AGENTS.md` 矛盾。
