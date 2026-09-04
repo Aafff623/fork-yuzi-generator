@@ -115,3 +115,17 @@ fabric.properties
 # Android studio 3.1+ serialized cache file
 .idea/caches/build_file_checksums.ser
 
+
+# ===== 本地工具与工作区（勿入库）=====
+.codegraph/
+.gitnexus/
+temp/
+.env*
+node_modules/
+dist/
+.umi/
+logs/
+.DS_Store
+Thumbs.db
+*.iml
+application-prod.yml

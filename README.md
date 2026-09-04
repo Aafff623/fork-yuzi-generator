@@ -113,17 +113,6 @@ CLI / Web API → Generator Engine → rendered project / archive
 | [![Structure](assets/images/readme/structure.png)](assets/images/readme/structure.svg)<br>**Structure** · 仓库地图 | |
 
 
-## Preview
-
-本仓为单产品应用，**不单独建设 Preview 资产站**（无组件 Gallery / demo 墙）。本地浏览 README 排版请用预览壳：
-
-```bash
-python -m http.server 4315
-# http://127.0.0.1:4315/preview-readme.html
-```
-
-> `preview-shell.png`：本仓声明省略（无 Preview 站可截）。
-
 ## Showcase
 
 推荐主链路：选取示例工程 → 提取静态/动态文件 → 合并参数模型 → 校验 meta → 打包生成器 → 在线制作/使用
@@ -145,11 +134,9 @@ fork-yuzi-generator/
 ├── yuzi-generator-demo-projects/ # 示例工程
 ├── yuzi-generator-web-backend/   # 在线平台 API
 ├── yuzi-generator-web-frontend/  # Ant Design Pro UI
-├── docs/agents|adr|glossary|knowledge|outputs/
+├── docs/adr/                     # 决策记录
 ├── assets/images/readme/
-├── canvases/                     # 分析 Canvas
-├── AGENTS.md · CLAUDE.md · CONTEXT.md · LANGUAGES.md
-└── preview-readme.{html,css,js}  # 端口 4315
+├── AGENTS.md · CLAUDE.md · CONTEXT.md
 ```
 
 ## Key docs
@@ -157,13 +144,8 @@ fork-yuzi-generator/
 | 文档 | 说明 |
 |---|---|
 | [CONTEXT.md](CONTEXT.md) | 领域事实与边界 |
-| [LANGUAGES.md](LANGUAGES.md) | 共享用词 |
-| [AGENTS.md](AGENTS.md) | Agent 硬约束 |
-| [docs/agents/workflow.md](docs/agents/workflow.md) | 任务流 |
-| [docs/outputs/report/project-init/assessment.md](docs/outputs/report/project-init/assessment.md) | project-init 五维验收 |
-| [docs/outputs/prd/readme-diagrams/](docs/outputs/prd/readme-diagrams/) | README 配图 brief / prompts |
-| [assets/README.md](assets/README.md) | 媒体约定 |
-| [canvases/fork-yuzi-generator-analysis.canvas.tsx](canvases/fork-yuzi-generator-analysis.canvas.tsx) | 深度分析 Canvas |
+| [AGENTS.md](AGENTS.md) | Agent 硬约束与模块地图 |
+| [docs/adr/](docs/adr/) | 决策记录 |
 
 ## 维护与许可
 
