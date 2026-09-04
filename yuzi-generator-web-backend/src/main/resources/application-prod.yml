@@ -3,21 +3,19 @@
 server:
   port: 8101
 spring:
-  # 数据库配置
-  # todo 需替换配置
+  # 数据库配置（凭据一律走环境变量，默认留空）
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/my_db
-    username: root
-    password: 123456
-  # Redis 配置
-  # todo 需替换配置
+    username: ${MYSQL_USERNAME:}
+    password: ${MYSQL_PASSWORD:}
+  # Redis 配置（凭据一律走环境变量，默认留空）
   redis:
     database: 1
     host: localhost
     port: 6379
     timeout: 5000
-    password: 123456
+    password: ${REDIS_PASSWORD:}
 mybatis-plus:
   configuration:
     # 生产环境关闭日志
@@ -26,5 +24,5 @@ mybatis-plus:
 knife4j:
   basic:
     enable: true
-    username: root
-    password: 123456
+    username: ${KNIFE4J_USERNAME:}
+    password: ${KNIFE4J_PASSWORD:}

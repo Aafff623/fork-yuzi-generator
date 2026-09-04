@@ -267,21 +267,24 @@ public class TemplateMaker {
         }
 
         // 支持多个模型：对同一个文件的内容，遍历模型进行多轮替换
-        TemplateMakerModelConfig.ModelGroupConfig modelGroupConfig = templateMakerModelConfig.getModelGroupConfig();
         String newFileContent = fileContent;
-        String replacement;
-        for (TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig : templateMakerModelConfig.getModels()) {
-            // 不是分组
-            if (modelGroupConfig == null) {
-                replacement = String.format("${%s}", modelInfoConfig.getFieldName());
-            } else {
-                // 是分组
-                String groupKey = modelGroupConfig.getGroupKey();
-                // 注意挖坑要多一个层级
-                replacement = String.format("${%s.%s}", groupKey, modelInfoConfig.getFieldName());
+        // 模型配置可能缺省（文件规则非空但模型为空），此时不做挖坑，按静态处理
+        if (templateMakerModelConfig != null && CollUtil.isNotEmpty(templateMakerModelConfig.getModels())) {
+            TemplateMakerModelConfig.ModelGroupConfig modelGroupConfig = templateMakerModelConfig.getModelGroupConfig();
+            String replacement;
+            for (TemplateMakerModelConfig.ModelInfoConfig modelInfoConfig : templateMakerModelConfig.getModels()) {
+                // 不是分组
+                if (modelGroupConfig == null) {
+                    replacement = String.format("${%s}", modelInfoConfig.getFieldName());
+                } else {
+                    // 是分组
+                    String groupKey = modelGroupConfig.getGroupKey();
+                    // 注意挖坑要多一个层级
+                    replacement = String.format("${%s.%s}", groupKey, modelInfoConfig.getFieldName());
+                }
+                // 多次替换
+                newFileContent = StrUtil.replace(newFileContent, modelInfoConfig.getReplaceText(), replacement);
             }
-            // 多次替换
-            newFileContent = StrUtil.replace(newFileContent, modelInfoConfig.getReplaceText(), replacement);
         }
 
         // 文件配置信息

@@ -42,15 +42,20 @@ import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.*;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.attribute.PosixFilePermission;
 import java.nio.file.attribute.PosixFilePermissions;
+import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * 帖子接口
@@ -464,8 +469,8 @@ public class GeneratorController {
             }
         }
 
-        // 解压压缩包，得到脚本文件
-        File unzipDistDir = ZipUtil.unzip(zipFilePath);
+        // 解压压缩包，得到脚本文件（校验 entry 路径，防止 zip-slip 穿越）
+        File unzipDistDir = safeUnzip(zipFilePath);
 
         // 将用户输入的参数写到 json 文件中
         String dataModelFilePath = tempDirPath + "/dataModel.json";
@@ -482,9 +487,9 @@ public class GeneratorController {
                 .findFirst()
                 .orElseThrow(RuntimeException::new);
 
-        // 添加可执行权限
+        // 添加可执行权限（仅脚本文件自身，收敛为 owner 全权限 + 其余读执行）
         try {
-            Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxrwxrwx");
+            Set<PosixFilePermission> permissions = PosixFilePermissions.fromString("rwxr-xr-x");
             Files.setPosixFilePermissions(scriptFile.toPath(), permissions);
         } catch (Exception e) {
 
@@ -503,24 +508,50 @@ public class GeneratorController {
         // 这里一定要拆分！
         ProcessBuilder processBuilder = new ProcessBuilder(commands);
         processBuilder.directory(scriptDir);
+        // 合并 stderr 到 stdout，防止子进程写满错误流缓冲区导致互相阻塞
+        processBuilder.redirectErrorStream(true);
 
+        Process process = null;
         try {
-            Process process = processBuilder.start();
+            process = processBuilder.start();
+            // lambda 只能捕获 final 变量
+            final Process runningProcess = process;
 
-            // 读取命令的输出
-            InputStream inputStream = process.getInputStream();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(inputStream));
-            String line;
-            while ((line = reader.readLine()) != null) {
-                System.out.println(line);
+            // 异步消费子进程输出，避免输出流无人读取时阻塞子进程
+            Thread outputThread = new Thread(() -> {
+                try (BufferedReader reader = new BufferedReader(new InputStreamReader(runningProcess.getInputStream()))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        System.out.println(line);
+                    }
+                } catch (IOException ignored) {
+                }
+            });
+            outputThread.setDaemon(true);
+            outputThread.start();
+
+            // 等待命令执行完成，超时强制结束，防止生成器挂起拖死请求
+            boolean finished = process.waitFor(5, TimeUnit.MINUTES);
+            if (!finished) {
+                killProcessTree(process);
+                throw new BusinessException(ErrorCode.SYSTEM_ERROR, "生成器执行超时");
             }
-
-            // 等待命令执行完成
-            int exitCode = process.waitFor();
+            int exitCode = process.exitValue();
             System.out.println("命令执行结束，退出码：" + exitCode);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "执行生成器脚本被中断");
+        } catch (BusinessException e) {
+            // 超时等业务异常原样抛出，不能被下方 catch (Exception) 替换成笼统错误
+            throw e;
         } catch (Exception e) {
             e.printStackTrace();
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "执行生成器脚本错误");
+        } finally {
+            // 无论成功失败，确保子进程不残留
+            if (process != null && process.isAlive()) {
+                killProcessTree(process);
+            }
         }
 
         // 压缩得到的生成结果，返回给前端
@@ -540,6 +571,23 @@ public class GeneratorController {
     }
 
     /**
+     * 强制结束进程树
+     * Windows 下用 taskkill /T 连同子孙进程一起结束；destroyForcibly 只能杀直接子进程
+     * Java 8 没有 Process.pid()，反射获取（Java 9+ 运行时可用），取不到时退回 destroyForcibly
+     */
+    private static void killProcessTree(Process process) {
+        if (System.getProperty("os.name", "").toLowerCase().contains("win")) {
+            try {
+                long pid = (Long) Process.class.getMethod("pid").invoke(process);
+                new ProcessBuilder("taskkill", "/F", "/T", "/PID", String.valueOf(pid)).start();
+                return;
+            } catch (Exception ignored) {
+            }
+        }
+        process.destroyForcibly();
+    }
+
+    /**
      * 制作代码生成器
      *
      * @param generatorMakeRequest
@@ -552,6 +600,14 @@ public class GeneratorController {
         // 1) 输入参数
         Meta meta = generatorMakeRequest.getMeta();
         String zipFilePath = generatorMakeRequest.getZipFilePath();
+
+        if (meta == null || StrUtil.isBlank(meta.getName())) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "meta 信息不完整");
+        }
+        // meta.name 会拼进输出路径与产物文件名，白名单净化，拒绝 ".." 和路径分隔符，防止路径穿越
+        String metaName = meta.getName();
+        ThrowUtils.throwIf(!metaName.matches("[A-Za-z0-9._-]+") || metaName.contains(".."),
+                ErrorCode.PARAMS_ERROR, "生成器名称仅允许字母、数字和 . _ -");
 
         // 需要用户登录
         User loginUser = userService.getLoginUser(request);
@@ -578,8 +634,8 @@ public class GeneratorController {
             throw new BusinessException(ErrorCode.SYSTEM_ERROR, "压缩包下载失败");
         }
 
-        // 3）解压，得到项目模板文件
-        File unzipDistDir = ZipUtil.unzip(localZipFilePath);
+        // 3）解压，得到项目模板文件（校验 entry 路径，防止 zip-slip 穿越）
+        File unzipDistDir = safeUnzip(localZipFilePath);
 
         // 4）构造 meta 对象和生成器的输出路径
         String sourceRootPath = unzipDistDir.getAbsolutePath();
@@ -662,7 +718,52 @@ public class GeneratorController {
         String projectPath = System.getProperty("user.dir");
         String tempDirPath = String.format("%s/.temp/cache/%s", projectPath, id);
         String zipFilePath = tempDirPath + "/" + distPath;
+        // distPath 来自外部数据，normalize 后必须仍落在缓存根目录内，防止路径穿越
+        try {
+            Path cacheRootPath = Paths.get(tempDirPath).normalize().toAbsolutePath();
+            Path resolvedPath = Paths.get(tempDirPath, distPath).normalize().toAbsolutePath();
+            ThrowUtils.throwIf(!resolvedPath.startsWith(cacheRootPath), ErrorCode.PARAMS_ERROR, "产物路径非法");
+        } catch (InvalidPathException e) {
+            throw new BusinessException(ErrorCode.PARAMS_ERROR, "产物路径非法");
+        }
         return zipFilePath;
+    }
+
+    /**
+     * 安全解压 zip 到压缩包同名目录（与 Hutool ZipUtil.unzip(zipFilePath) 的默认行为一致），
+     * 解压每个 entry 前校验其真实路径必须落在目标目录内，防止 zip-slip 路径穿越
+     *
+     * @param zipFilePath 压缩包路径
+     * @return 解压后的目标目录
+     */
+    private File safeUnzip(String zipFilePath) {
+        File zipFile = new File(zipFilePath);
+        File destDir = new File(zipFile.getParentFile(), FileUtil.mainName(zipFile.getName()));
+        FileUtil.mkdir(destDir);
+        try {
+            String destDirCanonicalPath = destDir.getCanonicalPath() + File.separator;
+            try (ZipFile zip = new ZipFile(zipFile)) {
+                Enumeration<? extends ZipEntry> entries = zip.entries();
+                while (entries.hasMoreElements()) {
+                    ZipEntry entry = entries.nextElement();
+                    File outFile = new File(destDir, entry.getName());
+                    if (!outFile.getCanonicalPath().startsWith(destDirCanonicalPath)) {
+                        throw new BusinessException(ErrorCode.PARAMS_ERROR, "压缩包内含非法路径：" + entry.getName());
+                    }
+                    if (entry.isDirectory()) {
+                        FileUtil.mkdir(outFile);
+                    } else {
+                        FileUtil.mkParentDirs(outFile);
+                        try (InputStream inputStream = zip.getInputStream(entry)) {
+                            FileUtil.writeFromStream(inputStream, outFile);
+                        }
+                    }
+                }
+            }
+        } catch (IOException e) {
+            throw new BusinessException(ErrorCode.SYSTEM_ERROR, "压缩包解压失败");
+        }
+        return destDir;
     }
 
     /**

@@ -18,8 +18,13 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 // 允许发送 Cookie
                 .allowCredentials(true)
-                // 放行哪些域名（必须用 patterns，否则 * 会和 allowCredentials 冲突）
-                .allowedOriginPatterns("*")
+                // 放行本地开发来源（前端 umi dev 默认 8000，直连后端 8120 带凭据）
+                .allowedOriginPatterns(
+                        "http://localhost:8000",
+                        "http://127.0.0.1:8000",
+                        "http://localhost:8002",
+                        "http://127.0.0.1:8002"
+                )
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .exposedHeaders("*");
